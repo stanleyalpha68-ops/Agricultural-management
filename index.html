@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriLink - Agriculture Marketplace &amp; Advisory</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #10b981;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        .notification.show {
+            transform: translateX(0);
+        }
+        .notification.success {
+            background-color: #10b981;
+        }
+        .notification.error {
+            background-color: #ef4444;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="bg-gray-50 min-h-full"><!-- Header -->
+  <header class="gradient-bg text-white shadow-lg">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center py-4">
+     <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center"><span class="text-2xl">🌾</span>
+      </div>
+      <div>
+       <h1 id="platform-name" class="text-xl font-bold">AgriLink</h1>
+       <p class="text-sm opacity-90">East African Agriculture Platform</p>
+      </div>
+     </div>
+     <div class="flex items-center space-x-4">
+      <div class="hidden md:flex items-center space-x-2 bg-white/20 rounded-full px-3 py-1"><span class="text-sm">📱 M-Pesa Ready</span>
+      </div><button id="user-menu-btn" class="bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors"> <span class="text-xl">👤</span> </button>
+     </div>
+    </div>
+   </div>
+  </header><!-- Navigation -->
+  <nav class="bg-white shadow-sm border-b">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex space-x-8 overflow-x-auto"><button class="nav-btn active py-4 px-2 border-b-2 border-green-500 text-green-600 font-medium whitespace-nowrap" data-tab="home"> 🏠 Home </button> <button class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium whitespace-nowrap" data-tab="marketplace"> 🛒 Marketplace </button> <button class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium whitespace-nowrap" data-tab="advisory"> 🤖 Advisory </button> <button class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium whitespace-nowrap" data-tab="inputs"> 🌱 Inputs </button> <button class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium whitespace-nowrap" data-tab="loans"> 💰 Loans </button> <button class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium whitespace-nowrap" data-tab="profile"> 👤 Profile </button>
+    </div>
+   </div>
+  </nav><!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"><!-- Home Tab -->
+   <div id="home-tab" class="tab-content">
+    <div class="mb-8">
+     <h2 id="welcome-message" class="text-3xl font-bold text-gray-900 mb-4">Welcome to AgriLink - Connecting East African Agriculture</h2>
+     <p class="text-lg text-gray-600">Your one-stop platform for farming advice, marketplace access, and agricultural financing.</p>
+    </div><!-- Quick Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+     <div class="bg-white rounded-lg shadow p-6 text-center">
+      <div class="text-3xl mb-2">
+       👨‍🌾
+      </div>
+      <div class="text-2xl font-bold text-green-600" id="farmer-count">
+       1,247
+      </div>
+      <div class="text-sm text-gray-600">
+       Active Farmers
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6 text-center">
+      <div class="text-3xl mb-2">
+       🛒
+      </div>
+      <div class="text-2xl font-bold text-blue-600" id="buyer-count">
+       892
+      </div>
+      <div class="text-sm text-gray-600">
+       Registered Buyers
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6 text-center">
+      <div class="text-3xl mb-2">
+       📦
+      </div>
+      <div class="text-2xl font-bold text-purple-600" id="product-count">
+       0
+      </div>
+      <div class="text-sm text-gray-600">
+       Listed Products
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6 text-center">
+      <div class="text-3xl mb-2">
+       💰
+      </div>
+      <div class="text-2xl font-bold text-yellow-600">
+       KSh 2.4M
+      </div>
+      <div class="text-sm text-gray-600">
+       Total Sales
+      </div>
+     </div>
+    </div><!-- Weather Widget -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+     <h3 class="text-xl font-semibold mb-4 flex items-center"><span class="mr-2">🌤️</span> Weather Forecast - Nairobi</h3>
+     <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div class="text-center">
+       <div class="text-lg font-medium">
+        Today
+       </div>
+       <div class="text-3xl my-2">
+        ☀️
+       </div>
+       <div class="text-sm">
+        28°C / 18°C
+       </div>
+       <div class="text-xs text-gray-600">
+        Sunny
+       </div>
+      </div>
+      <div class="text-center">
+       <div class="text-lg font-medium">
+        Tomorrow
+       </div>
+       <div class="text-3xl my-2">
+        ⛅
+       </div>
+       <div class="text-sm">
+        26°C / 16°C
+       </div>
+       <div class="text-xs text-gray-600">
+        Partly Cloudy
+       </div>
+      </div>
+      <div class="text-center">
+       <div class="text-lg font-medium">
+        Wednesday
+       </div>
+       <div class="text-3xl my-2">
+        🌧️
+       </div>
+       <div class="text-sm">
+        24°C / 15°C
+       </div>
+       <div class="text-xs text-gray-600">
+        Light Rain
+       </div>
+      </div>
+      <div class="text-center">
+       <div class="text-lg font-medium">
+        Thursday
+       </div>
+       <div class="text-3xl my-2">
+        🌦️
+       </div>
+       <div class="text-sm">
+        25°C / 17°C
+       </div>
+       <div class="text-xs text-gray-600">
+        Scattered Showers
+       </div>
+      </div>
+      <div class="text-center">
+       <div class="text-lg font-medium">
+        Friday
+       </div>
+       <div class="text-3xl my-2">
+        ☀️
+       </div>
+       <div class="text-sm">
+        29°C / 19°C
+       </div>
+       <div class="text-xs text-gray-600">
+        Sunny
+       </div>
+      </div>
+     </div>
+    </div><!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+     <div class="bg-white rounded-lg shadow p-6 card-hover cursor-pointer" onclick="switchTab('marketplace')">
+      <div class="text-4xl mb-4">
+       🛒
+      </div>
+      <h3 class="text-xl font-semibold mb-2">Browse Marketplace</h3>
+      <p class="text-gray-600">Find fresh produce from local farmers or list your own products for sale.</p>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6 card-hover cursor-pointer" onclick="switchTab('advisory')">
+      <div class="text-4xl mb-4">
+       🤖
+      </div>
+      <h3 class="text-xl font-semibold mb-2">Get Farming Advice</h3>
+      <p class="text-gray-600">Chat with our AI assistant for crop tips, pest control, and farming best practices.</p>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6 card-hover cursor-pointer" onclick="switchTab('loans')">
+      <div class="text-4xl mb-4">
+       💰
+      </div>
+      <h3 class="text-xl font-semibold mb-2">Apply for Loans</h3>
+      <p class="text-gray-600">Access microfinance and agricultural loans to grow your farming business.</p>
+     </div>
+    </div>
+   </div><!-- Marketplace Tab -->
+   <div id="marketplace-tab" class="tab-content hidden">
+    <div class="flex justify-between items-center mb-6">
+     <h2 class="text-2xl font-bold text-gray-900">Marketplace</h2><button id="add-product-btn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"> + List Product </button>
+    </div><!-- Filters -->
+    <div class="bg-white rounded-lg shadow p-4 mb-6">
+     <div class="grid grid-cols-1 md:grid-cols-4 gap-4"><select id="category-filter" class="border border-gray-300 rounded-lg px-3 py-2"> <option value="">All Categories</option> <option value="produce">Fresh Produce</option> <option value="inputs">Farm Inputs</option> <option value="equipment">Equipment</option> </select> <select id="location-filter" class="border border-gray-300 rounded-lg px-3 py-2"> <option value="">All Locations</option> <option value="nairobi">Nairobi</option> <option value="mombasa">Mombasa</option> <option value="kisumu">Kisumu</option> <option value="nakuru">Nakuru</option> </select> <input type="text" id="search-input" placeholder="Search products..." class="border border-gray-300 rounded-lg px-3 py-2"> <button id="search-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"> Search </button>
+     </div>
+    </div><!-- Products Grid -->
+    <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Products will be loaded here -->
+    </div><!-- Add Product Modal -->
+    <div id="add-product-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+     <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+      <h3 class="text-xl font-semibold mb-4">List New Product</h3>
+      <form id="add-product-form">
+       <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Product Title</label> <input type="text" id="product-title" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Category</label> <select id="product-category" required class="w-full border border-gray-300 rounded-lg px-3 py-2"> <option value="">Select Category</option> <option value="produce">Fresh Produce</option> <option value="inputs">Farm Inputs</option> <option value="equipment">Equipment</option> </select>
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Description</label> <textarea id="product-description" required class="w-full border border-gray-300 rounded-lg px-3 py-2 h-20"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+         <div><label class="block text-sm font-medium text-gray-700 mb-1">Price (KSh)</label> <input type="number" id="product-price" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+         </div>
+         <div><label class="block text-sm font-medium text-gray-700 mb-1">Quantity</label> <input type="text" id="product-quantity" required placeholder="e.g., 50 kg" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+         </div>
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Location</label> <input type="text" id="product-location" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Contact</label> <input type="text" id="product-contact" required placeholder="Phone number" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Seller Name</label> <input type="text" id="product-seller" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+       </div>
+       <div class="flex space-x-3 mt-6"><button type="submit" id="submit-product-btn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-medium transition-colors"> <span class="submit-text">List Product</span>
+         <div class="loading-spinner hidden mx-auto"></div></button> <button type="button" id="cancel-product-btn" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 rounded-lg font-medium transition-colors"> Cancel </button>
+       </div>
+      </form>
+     </div>
+    </div>
+   </div><!-- Advisory Tab -->
+   <div id="advisory-tab" class="tab-content hidden">
+    <div class="max-w-4xl mx-auto">
+     <h2 class="text-2xl font-bold text-gray-900 mb-6">AI Farming Advisory</h2><!-- Language Selection -->
+     <div class="bg-white rounded-lg shadow p-4 mb-6"><label class="block text-sm font-medium text-gray-700 mb-2">Select Language / Chagua Lugha</label> <select id="language-select" class="border border-gray-300 rounded-lg px-3 py-2"> <option value="en">English</option> <option value="sw">Kiswahili</option> </select>
+     </div><!-- Chat Interface -->
+     <div class="bg-white rounded-lg shadow">
+      <div class="p-4 border-b">
+       <h3 class="font-semibold flex items-center"><span class="mr-2">🤖</span> <span id="chat-title">AgriBot Assistant</span></h3>
+       <p class="text-sm text-gray-600" id="chat-subtitle">Ask me about crops, pests, weather, or farming techniques</p>
+      </div>
+      <div id="chat-messages" class="h-96 overflow-y-auto p-4 space-y-4">
+       <div class="flex items-start space-x-3">
+        <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center"><span class="text-sm">🤖</span>
+        </div>
+        <div class="bg-gray-100 rounded-lg p-3 max-w-xs">
+         <p class="text-sm" id="welcome-chat">Hello! I'm AgriBot, your farming assistant. How can I help you today?</p>
+        </div>
+       </div>
+      </div>
+      <div class="p-4 border-t">
+       <div class="flex space-x-3"><input type="text" id="chat-input" placeholder="Type your farming question..." class="flex-1 border border-gray-300 rounded-lg px-3 py-2"> <button id="send-chat-btn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"> Send </button>
+       </div>
+      </div>
+     </div><!-- Quick Topics -->
+     <div class="mt-6">
+      <h3 class="text-lg font-semibold mb-4">Quick Topics</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><button class="quick-topic bg-white rounded-lg shadow p-4 text-left hover:bg-gray-50 transition-colors" data-topic="What are the best crops to plant this season?">
+        <div class="text-2xl mb-2">
+         🌱
+        </div>
+        <div class="font-medium">
+         Seasonal Crops
+        </div>
+        <div class="text-sm text-gray-600">
+         Best crops for current season
+        </div></button> <button class="quick-topic bg-white rounded-lg shadow p-4 text-left hover:bg-gray-50 transition-colors" data-topic="How do I control pests on my maize crop?">
+        <div class="text-2xl mb-2">
+         🐛
+        </div>
+        <div class="font-medium">
+         Pest Control
+        </div>
+        <div class="text-sm text-gray-600">
+         Identify and treat pests
+        </div></button> <button class="quick-topic bg-white rounded-lg shadow p-4 text-left hover:bg-gray-50 transition-colors" data-topic="What fertilizer should I use for tomatoes?">
+        <div class="text-2xl mb-2">
+         🍅
+        </div>
+        <div class="font-medium">
+         Fertilizer Guide
+        </div>
+        <div class="text-sm text-gray-600">
+         Nutrition recommendations
+        </div></button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Inputs Tab -->
+   <div id="inputs-tab" class="tab-content hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Farm Inputs Store</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+     <div class="bg-white rounded-lg shadow p-6 card-hover">
+      <div class="text-4xl mb-4">
+       🌱
+      </div>
+      <h3 class="text-xl font-semibold mb-2">Seeds</h3>
+      <p class="text-gray-600 mb-4">High-quality seeds for various crops including maize, beans, and vegetables.</p>
+      <div class="flex justify-between items-center"><span class="text-lg font-bold text-green-600">From KSh 50</span> <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"> Browse Seeds </button>
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6 card-hover">
+      <div class="text-4xl mb-4">
+       🧪
+      </div>
+      <h3 class="text-xl font-semibold mb-2">Fertilizers</h3>
+      <p class="text-gray-600 mb-4">Organic and synthetic fertilizers to boost your crop yields.</p>
+      <div class="flex justify-between items-center"><span class="text-lg font-bold text-green-600">From KSh 200</span> <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"> Browse Fertilizers </button>
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6 card-hover">
+      <div class="text-4xl mb-4">
+       🚜
+      </div>
+      <h3 class="text-xl font-semibold mb-2">Equipment</h3>
+      <p class="text-gray-600 mb-4">Farming tools and equipment for rent or purchase.</p>
+      <div class="flex justify-between items-center"><span class="text-lg font-bold text-green-600">From KSh 500</span> <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"> Browse Equipment </button>
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6 card-hover">
+      <div class="text-4xl mb-4">
+       💊
+      </div>
+      <h3 class="text-xl font-semibold mb-2">Pesticides</h3>
+      <p class="text-gray-600 mb-4">Safe and effective pest control solutions for your crops.</p>
+      <div class="flex justify-between items-center"><span class="text-lg font-bold text-green-600">From KSh 150</span> <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"> Browse Pesticides </button>
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6 card-hover">
+      <div class="text-4xl mb-4">
+       💧
+      </div>
+      <h3 class="text-xl font-semibold mb-2">Irrigation</h3>
+      <p class="text-gray-600 mb-4">Water management and irrigation systems for efficient farming.</p>
+      <div class="flex justify-between items-center"><span class="text-lg font-bold text-green-600">From KSh 1,000</span> <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"> Browse Irrigation </button>
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6 card-hover">
+      <div class="text-4xl mb-4">
+       📦
+      </div>
+      <h3 class="text-xl font-semibold mb-2">Packaging</h3>
+      <p class="text-gray-600 mb-4">Bags, containers, and packaging materials for your produce.</p>
+      <div class="flex justify-between items-center"><span class="text-lg font-bold text-green-600">From KSh 25</span> <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"> Browse Packaging </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Loans Tab -->
+   <div id="loans-tab" class="tab-content hidden">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Agricultural Loans &amp; Finance</h2>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8"><!-- Loan Application Form -->
+     <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-xl font-semibold mb-4">Apply for Agricultural Loan</h3>
+      <form id="loan-application-form">
+       <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label> <input type="text" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label> <input type="tel" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Farm Size (Acres)</label> <input type="number" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Loan Amount (KSh)</label> <select required class="w-full border border-gray-300 rounded-lg px-3 py-2"> <option value="">Select Amount</option> <option value="5000">KSh 5,000 - 10,000</option> <option value="15000">KSh 15,000 - 25,000</option> <option value="30000">KSh 30,000 - 50,000</option> <option value="75000">KSh 75,000 - 100,000</option> <option value="150000">KSh 150,000+</option> </select>
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Purpose of Loan</label> <select required class="w-full border border-gray-300 rounded-lg px-3 py-2"> <option value="">Select Purpose</option> <option value="seeds">Seeds &amp; Planting</option> <option value="fertilizer">Fertilizer &amp; Inputs</option> <option value="equipment">Equipment Purchase</option> <option value="irrigation">Irrigation System</option> <option value="livestock">Livestock</option> <option value="other">Other</option> </select>
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Repayment Period</label> <select required class="w-full border border-gray-300 rounded-lg px-3 py-2"> <option value="">Select Period</option> <option value="3">3 Months</option> <option value="6">6 Months</option> <option value="12">12 Months</option> <option value="24">24 Months</option> </select>
+        </div>
+       </div><button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-medium mt-6 transition-colors"> Submit Application </button>
+      </form>
+     </div><!-- Loan Information -->
+     <div class="space-y-6">
+      <div class="bg-white rounded-lg shadow p-6">
+       <h3 class="text-xl font-semibold mb-4">Loan Features</h3>
+       <ul class="space-y-3">
+        <li class="flex items-center"><span class="text-green-600 mr-2">✓</span> <span>Low interest rates (8-12% annually)</span></li>
+        <li class="flex items-center"><span class="text-green-600 mr-2">✓</span> <span>Flexible repayment terms</span></li>
+        <li class="flex items-center"><span class="text-green-600 mr-2">✓</span> <span>No collateral required for small loans</span></li>
+        <li class="flex items-center"><span class="text-green-600 mr-2">✓</span> <span>Quick approval (24-48 hours)</span></li>
+        <li class="flex items-center"><span class="text-green-600 mr-2">✓</span> <span>M-Pesa disbursement</span></li>
+       </ul>
+      </div>
+      <div class="bg-white rounded-lg shadow p-6">
+       <h3 class="text-xl font-semibold mb-4">Credit Score</h3>
+       <div class="text-center">
+        <div class="text-4xl font-bold text-green-600 mb-2">
+         750
+        </div>
+        <div class="text-sm text-gray-600 mb-4">
+         Good Credit Score
+        </div>
+        <div class="bg-gray-200 rounded-full h-2 mb-4">
+         <div class="bg-green-600 h-2 rounded-full" style="width: 75%"></div>
+        </div>
+        <p class="text-sm text-gray-600">Based on your transaction history and farming activity</p>
+       </div>
+      </div>
+      <div class="bg-white rounded-lg shadow p-6">
+       <h3 class="text-xl font-semibold mb-4">Partner Institutions</h3>
+       <div class="space-y-3">
+        <div class="flex items-center justify-between p-3 border rounded-lg">
+         <div>
+          <div class="font-medium">
+           Kenya Women Finance Trust
+          </div>
+          <div class="text-sm text-gray-600">
+           8% - 10% interest
+          </div>
+         </div><span class="text-green-600">✓</span>
+        </div>
+        <div class="flex items-center justify-between p-3 border rounded-lg">
+         <div>
+          <div class="font-medium">
+           Faulu Microfinance
+          </div>
+          <div class="text-sm text-gray-600">
+           9% - 12% interest
+          </div>
+         </div><span class="text-green-600">✓</span>
+        </div>
+        <div class="flex items-center justify-between p-3 border rounded-lg">
+         <div>
+          <div class="font-medium">
+           Agricultural Finance Corporation
+          </div>
+          <div class="text-sm text-gray-600">
+           7% - 9% interest
+          </div>
+         </div><span class="text-green-600">✓</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Profile Tab -->
+   <div id="profile-tab" class="tab-content hidden">
+    <div class="max-w-4xl mx-auto">
+     <h2 class="text-2xl font-bold text-gray-900 mb-6">User Profile</h2>
+     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8"><!-- Profile Info -->
+      <div class="lg:col-span-2">
+       <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h3 class="text-xl font-semibold mb-4">Personal Information</h3>
+        <form>
+         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label> <input type="text" value="John Kamau" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label> <input type="tel" value="+254 712 345 678" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Email</label> <input type="email" value="john.kamau@email.com" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Location</label> <input type="text" value="Nakuru, Kenya" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Farm Size</label> <input type="text" value="5 acres" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Primary Crops</label> <input type="text" value="Maize, Beans, Tomatoes" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+         </div><button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium mt-4 transition-colors"> Update Profile </button>
+        </form>
+       </div><!-- Transaction History -->
+       <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-xl font-semibold mb-4">Recent Transactions</h3>
+        <div class="space-y-4">
+         <div class="flex items-center justify-between p-4 border rounded-lg">
+          <div>
+           <div class="font-medium">
+            Sold 50kg Maize
+           </div>
+           <div class="text-sm text-gray-600">
+            To: Nakuru Grain Traders
+           </div>
+           <div class="text-xs text-gray-500">
+            Jan 15, 2024
+           </div>
+          </div>
+          <div class="text-right">
+           <div class="font-bold text-green-600">
+            +KSh 2,500
+           </div>
+           <div class="text-xs text-gray-500">
+            Completed
+           </div>
+          </div>
+         </div>
+         <div class="flex items-center justify-between p-4 border rounded-lg">
+          <div>
+           <div class="font-medium">
+            Purchased Fertilizer
+           </div>
+           <div class="text-sm text-gray-600">
+            DAP Fertilizer - 50kg
+           </div>
+           <div class="text-xs text-gray-500">
+            Jan 10, 2024
+           </div>
+          </div>
+          <div class="text-right">
+           <div class="font-bold text-red-600">
+            -KSh 3,200
+           </div>
+           <div class="text-xs text-gray-500">
+            Completed
+           </div>
+          </div>
+         </div>
+         <div class="flex items-center justify-between p-4 border rounded-lg">
+          <div>
+           <div class="font-medium">
+            Loan Disbursement
+           </div>
+           <div class="text-sm text-gray-600">
+            Agricultural Loan
+           </div>
+           <div class="text-xs text-gray-500">
+            Jan 5, 2024
+           </div>
+          </div>
+          <div class="text-right">
+           <div class="font-bold text-green-600">
+            +KSh 15,000
+           </div>
+           <div class="text-xs text-gray-500">
+            Completed
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Profile Stats -->
+      <div class="space-y-6">
+       <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold mb-4">Profile Stats</h3>
+        <div class="space-y-4">
+         <div class="flex justify-between"><span class="text-gray-600">Member Since</span> <span class="font-medium">Dec 2023</span>
+         </div>
+         <div class="flex justify-between"><span class="text-gray-600">Products Listed</span> <span class="font-medium">12</span>
+         </div>
+         <div class="flex justify-between"><span class="text-gray-600">Successful Sales</span> <span class="font-medium">8</span>
+         </div>
+         <div class="flex justify-between"><span class="text-gray-600">Rating</span> <span class="font-medium">⭐ 4.8/5</span>
+         </div>
+        </div>
+       </div>
+       <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold mb-4">M-Pesa Integration</h3>
+        <div class="text-center">
+         <div class="text-3xl mb-2">
+          📱
+         </div>
+         <div class="font-medium text-green-600 mb-2">
+          Connected
+         </div>
+         <div class="text-sm text-gray-600 mb-4">
+          +254 712 345 678
+         </div><button class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg text-sm font-medium transition-colors"> Update M-Pesa </button>
+        </div>
+       </div>
+       <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold mb-4">Notifications</h3>
+        <div class="space-y-3"><label class="flex items-center"> <input type="checkbox" checked class="mr-2"> <span class="text-sm">SMS Alerts</span> </label> <label class="flex items-center"> <input type="checkbox" checked class="mr-2"> <span class="text-sm">Email Updates</span> </label> <label class="flex items-center"> <input type="checkbox" class="mr-2"> <span class="text-sm">WhatsApp Notifications</span> </label> <label class="flex items-center"> <input type="checkbox" checked class="mr-2"> <span class="text-sm">Weather Alerts</span> </label>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </main><!-- Notification -->
+  <div id="notification" class="notification"></div>
+  <script>
+        // Global variables
+        let currentData = [];
+        let currentTab = 'home';
+        let isLoading = false;
+
+        // Default configuration
+        const defaultConfig = {
+            platform_name: "AgriLink",
+            welcome_message: "Welcome to AgriLink - Connecting East African Agriculture",
+            commission_rate: "5"
+        };
+
+        // Data handler for SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                currentData = data;
+                updateProductCount();
+                if (currentTab === 'marketplace') {
+                    renderProducts(data);
+                }
+            }
+        };
+
+        // Initialize SDK
+        async function initializeApp() {
+            if (window.dataSdk) {
+                const result = await window.dataSdk.init(dataHandler);
+                if (!result.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            }
+
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig,
+                    render,
+                    mapToCapabilities,
+                    mapToEditPanelValues
+                });
+            }
+        }
+
+        // Render function for element SDK
+        async function render(config) {
+            const platformName = config.platform_name || defaultConfig.platform_name;
+            const welcomeMessage = config.welcome_message || defaultConfig.welcome_message;
+            const commissionRate = config.commission_rate || defaultConfig.commission_rate;
+
+            document.getElementById('platform-name').textContent = platformName;
+            document.getElementById('welcome-message').textContent = welcomeMessage;
+            
+            // Update any commission rate displays if needed
+            const commissionElements = document.querySelectorAll('.commission-rate');
+            commissionElements.forEach(el => {
+                el.textContent = `${commissionRate}%`;
+            });
+        }
+
+        // Capabilities mapping
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.primary_color || "#10b981",
+                        set: (value) => {
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ primary_color: value });
+                            }
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        // Edit panel values mapping
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["platform_name", config.platform_name || defaultConfig.platform_name],
+                ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+                ["commission_rate", config.commission_rate || defaultConfig.commission_rate]
+            ]);
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active', 'border-green-500', 'text-green-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active', 'border-green-500', 'text-green-600');
+                activeBtn.classList.remove('border-transparent', 'text-gray-500');
+            }
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            const activeContent = document.getElementById(`${tabName}-tab`);
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+            }
+
+            currentTab = tabName;
+
+            // Load data for marketplace tab
+            if (tabName === 'marketplace') {
+                renderProducts(currentData);
+            }
+        }
+
+        // Update product count
+        function updateProductCount() {
+            const productCountEl = document.getElementById('product-count');
+            if (productCountEl) {
+                productCountEl.textContent = currentData.length;
+            }
+        }
+
+        // Render products
+        function renderProducts(products) {
+            const grid = document.getElementById('products-grid');
+            if (!grid) return;
+
+            if (products.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-6xl mb-4">📦</div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">No Products Listed Yet</h3>
+                        <p class="text-gray-600 mb-4">Be the first to list a product on AgriLink!</p>
+                        <button onclick="openAddProductModal()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                            List Your First Product
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = products.map(product => `
+                <div class="bg-white rounded-lg shadow card-hover">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-block px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
+                                ${getCategoryIcon(product.category)} ${product.category}
+                            </span>
+                            <span class="text-xs text-gray-500">${formatDate(product.createdAt)}</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">${product.title}</h3>
+                        <p class="text-gray-600 text-sm mb-3 line-clamp-2">${product.description}</p>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <span class="mr-2">💰</span>
+                                <span class="font-semibold text-green-600">KSh ${product.price.toLocaleString()}</span>
+                                <span class="ml-2">• ${product.quantity}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600">
+                                <span class="mr-2">📍</span>
+                                <span>${product.location}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600">
+                                <span class="mr-2">👤</span>
+                                <span>${product.seller}</span>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="contactSeller('${product.contact}')" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-3 rounded-lg text-sm font-medium transition-colors">
+                                Contact Seller
+                            </button>
+                            <button onclick="initiatePayment('${product.__backendId}')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 rounded-lg text-sm font-medium transition-colors">
+                                Buy Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Get category icon
+        function getCategoryIcon(category) {
+            const icons = {
+                'produce': '🥬',
+                'inputs': '🌱',
+                'equipment': '🚜'
+            };
+            return icons[category] || '📦';
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        // Contact seller
+        function contactSeller(contact) {
+            showNotification(`Connecting you to ${contact}. You can call or send SMS.`, 'success');
+        }
+
+        // Initiate payment
+        function initiatePayment(productId) {
+            const product = currentData.find(p => p.__backendId === productId);
+            if (product) {
+                showNotification(`M-Pesa payment initiated for ${product.title}. Check your phone for payment prompt.`, 'success');
+            }
+        }
+
+        // Open add product modal
+        function openAddProductModal() {
+            document.getElementById('add-product-modal').classList.remove('hidden');
+            document.getElementById('add-product-modal').classList.add('flex');
+        }
+
+        // Close add product modal
+        function closeAddProductModal() {
+            document.getElementById('add-product-modal').classList.add('hidden');
+            document.getElementById('add-product-modal').classList.remove('flex');
+            document.getElementById('add-product-form').reset();
+        }
+
+        // Add product
+        async function addProduct(event) {
+            event.preventDefault();
+            
+            if (isLoading) return;
+            
+            // Check data limit
+            if (currentData.length >= 999) {
+                showNotification('Maximum limit of 999 products reached. Please delete some products first.', 'error');
+                return;
+            }
+
+            isLoading = true;
+            const submitBtn = document.getElementById('submit-product-btn');
+            const submitText = submitBtn.querySelector('.submit-text');
+            const spinner = submitBtn.querySelector('.loading-spinner');
+            
+            submitText.classList.add('hidden');
+            spinner.classList.remove('hidden');
+            submitBtn.disabled = true;
+
+            const formData = new FormData(event.target);
+            const productData = {
+                id: Date.now().toString(),
+                type: 'product',
+                title: document.getElementById('product-title').value,
+                category: document.getElementById('product-category').value,
+                description: document.getElementById('product-description').value,
+                price: parseFloat(document.getElementById('product-price').value),
+                quantity: document.getElementById('product-quantity').value,
+                location: document.getElementById('product-location').value,
+                contact: document.getElementById('product-contact').value,
+                seller: document.getElementById('product-seller').value,
+                status: 'active',
+                createdAt: new Date().toISOString()
+            };
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.create(productData);
+                
+                if (result.isOk) {
+                    showNotification('Product listed successfully!', 'success');
+                    closeAddProductModal();
+                } else {
+                    showNotification('Failed to list product. Please try again.', 'error');
+                }
+            }
+
+            isLoading = false;
+            submitText.classList.remove('hidden');
+            spinner.classList.add('hidden');
+            submitBtn.disabled = false;
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Chat functionality
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            // Simulate AI response
+            setTimeout(() => {
+                const response = generateAIResponse(message);
+                addChatMessage(response, 'bot');
+            }, 1000);
+        }
+
+        // Add chat message
+        function addChatMessage(message, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex items-start space-x-3';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center ml-auto">
+                        <span class="text-sm">👤</span>
+                    </div>
+                    <div class="bg-blue-600 text-white rounded-lg p-3 max-w-xs">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                `;
+                messageDiv.classList.add('flex-row-reverse');
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <span class="text-sm">🤖</span>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-3 max-w-xs">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Generate AI response
+        function generateAIResponse(message) {
+            const responses = {
+                'season': 'For this season in East Africa, I recommend planting maize, beans, and tomatoes. The rains are expected to be good, making it ideal for these crops.',
+                'pest': 'For maize pest control, use integrated pest management: 1) Plant resistant varieties, 2) Use neem-based pesticides, 3) Practice crop rotation, 4) Remove infected plants early.',
+                'fertilizer': 'For tomatoes, use a balanced NPK fertilizer (10-10-10) during planting, then switch to high-potassium fertilizer during fruiting. Apply organic compost for better soil health.',
+                'weather': 'Current weather shows good conditions for farming. Expect moderate rainfall this week. Perfect time for land preparation and planting.',
+                'price': 'Current market prices: Maize - KSh 45/kg, Beans - KSh 120/kg, Tomatoes - KSh 80/kg. Prices are stable with slight upward trend.',
+                'default': 'I can help you with crop advice, pest control, fertilizer recommendations, weather updates, and market prices. What specific farming challenge are you facing?'
+            };
+
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('season') || lowerMessage.includes('plant') || lowerMessage.includes('crop')) {
+                return responses.season;
+            } else if (lowerMessage.includes('pest') || lowerMessage.includes('insect') || lowerMessage.includes('disease')) {
+                return responses.pest;
+            } else if (lowerMessage.includes('fertilizer') || lowerMessage.includes('nutrition') || lowerMessage.includes('tomato')) {
+                return responses.fertilizer;
+            } else if (lowerMessage.includes('weather') || lowerMessage.includes('rain') || lowerMessage.includes('climate')) {
+                return responses.weather;
+            } else if (lowerMessage.includes('price') || lowerMessage.includes('market') || lowerMessage.includes('sell')) {
+                return responses.price;
+            } else {
+                return responses.default;
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+
+            // Navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchTab(btn.dataset.tab);
+                });
+            });
+
+            // Add product modal
+            document.getElementById('add-product-btn').addEventListener('click', openAddProductModal);
+            document.getElementById('cancel-product-btn').addEventListener('click', closeAddProductModal);
+            document.getElementById('add-product-form').addEventListener('submit', addProduct);
+
+            // Chat
+            document.getElementById('send-chat-btn').addEventListener('click', sendChatMessage);
+            document.getElementById('chat-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendChatMessage();
+                }
+            });
+
+            // Quick topics
+            document.querySelectorAll('.quick-topic').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const topic = btn.dataset.topic;
+                    document.getElementById('chat-input').value = topic;
+                    sendChatMessage();
+                    switchTab('advisory');
+                });
+            });
+
+            // Loan application
+            document.getElementById('loan-application-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                showNotification('Loan application submitted successfully! You will receive a response within 24-48 hours.', 'success');
+            });
+
+            // Search functionality
+            document.getElementById('search-btn').addEventListener('click', () => {
+                const searchTerm = document.getElementById('search-input').value.toLowerCase();
+                const categoryFilter = document.getElementById('category-filter').value;
+                const locationFilter = document.getElementById('location-filter').value;
+                
+                let filteredProducts = currentData;
+                
+                if (searchTerm) {
+                    filteredProducts = filteredProducts.filter(product => 
+                        product.title.toLowerCase().includes(searchTerm) ||
+                        product.description.toLowerCase().includes(searchTerm)
+                    );
+                }
+                
+                if (categoryFilter) {
+                    filteredProducts = filteredProducts.filter(product => 
+                        product.category === categoryFilter
+                    );
+                }
+                
+                if (locationFilter) {
+                    filteredProducts = filteredProducts.filter(product => 
+                        product.location.toLowerCase().includes(locationFilter.toLowerCase())
+                    );
+                }
+                
+                renderProducts(filteredProducts);
+            });
+
+            // Language selection
+            document.getElementById('language-select').addEventListener('change', (e) => {
+                const language = e.target.value;
+                updateLanguage(language);
+            });
+        });
+
+        // Update language
+        function updateLanguage(lang) {
+            const translations = {
+                en: {
+                    chatTitle: 'AgriBot Assistant',
+                    chatSubtitle: 'Ask me about crops, pests, weather, or farming techniques',
+                    welcomeChat: 'Hello! I\'m AgriBot, your farming assistant. How can I help you today?'
+                },
+                sw: {
+                    chatTitle: 'Msaidizi wa AgriBot',
+                    chatSubtitle: 'Niulize kuhusu mazao, wadudu, hali ya hewa, au mbinu za kilimo',
+                    welcomeChat: 'Hujambo! Mimi ni AgriBot, msaidizi wako wa kilimo. Ninawezaje kukusaidia leo?'
+                }
+            };
+
+            const t = translations[lang];
+            document.getElementById('chat-title').textContent = t.chatTitle;
+            document.getElementById('chat-subtitle').textContent = t.chatSubtitle;
+            document.getElementById('welcome-chat').textContent = t.welcomeChat;
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('add-product-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'add-product-modal') {
+                closeAddProductModal();
+            }
+        });
+        
+        document.getElementById('signup-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'signup-modal') {
+                closeSignupModal();
+            }
+        });
+        
+        document.getElementById('login-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'login-modal') {
+                closeLoginModal();
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9918b207848f4ed4',t:'MTc2MDk2NTE5OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
